@@ -4,14 +4,23 @@ import { useAccount } from 'wagmi'
 
 // Hook to get vault count for the connected user
 export function useVaultCount() {
-  const { vaults } = useAllVaults()
+  const { address } = useAccount()
+  
+  const { data, isError, isLoading, refetch } = useReadContract({
+    address: TIMELOCK_CONTRACT_ADDRESS,
+    abi: timelockAbi,
+    functionName: 'getVaultCount',
+    args: address ? [address] : undefined,
+    query: {
+      enabled: !!address,
+    }
+  })
 
-  // Return the count of non-empty vaults instead of calling the contract
   return {
-    vaultCount: vaults ? BigInt(vaults.length) : undefined,
-    isLoading: vaults === undefined,
-    isError: false,
-    refetch: () => {}, // We'll rely on the useAllVaults refetch
+    vaultCount: data as bigint | undefined,
+    isLoading,
+    isError,
+    refetch,
   }
 }
 
@@ -51,11 +60,8 @@ export function useAllVaults() {
     }
   })
 
-  // Filter out empty vaults where amount is 0 (withdrawn vaults)
-  const filteredVaults = data?.filter(vault => vault.amount > 0)
-
   return {
-    vaults: filteredVaults as { amount: bigint; timestamp: bigint }[] | undefined,
+    vaults: data as { amount: bigint; unlockTime: bigint }[] | undefined,
     isLoading,
     isError,
     refetch,
@@ -77,22 +83,39 @@ export function useVault(vaultId: bigint) {
   })
 
   return {
-    vault: data as { amount: bigint; timestamp: bigint } | undefined,
+    vault: data as { amount: bigint; unlockTime: bigint } | undefined,
     isLoading,
     isError,
     refetch,
   }
 }
 
-// Hook for deposit function
+// Hook to get maximum unlock duration
+export function useMaxUnlockDuration() {
+  const { data, isError, isLoading } = useReadContract({
+    address: TIMELOCK_CONTRACT_ADDRESS,
+    abi: timelockAbi,
+    functionName: 'MAX_UNLOCK_DURATION',
+    args: [],
+  })
+
+  return {
+    maxUnlockDuration: data as bigint | undefined,
+    isLoading,
+    isError,
+  }
+}
+
+// Hook for deposit function (now takes unlockTime parameter)
 export function useDeposit() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   
-  const deposit = async (value: bigint) => {
+  const deposit = async (value: bigint, unlockTime: bigint) => {
     writeContract({
       address: TIMELOCK_CONTRACT_ADDRESS,
       abi: timelockAbi,
       functionName: 'deposit',
+      args: [unlockTime],
       value: value,
     })
   }

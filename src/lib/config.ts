@@ -10,7 +10,7 @@ export const config = createConfig({
   },
 })
 
-export const TIMELOCK_CONTRACT_ADDRESS = '0xbE6673A2F647cB68261e76eFaa4624eDc721C864'
+export const TIMELOCK_CONTRACT_ADDRESS = '0x2A58a319363c4061365aE291DB6c3779fEa4D27A'
 
 export const timelockAbi = [
   {
@@ -18,6 +18,7 @@ export const timelockAbi = [
     inputs: [
       { indexed: true, internalType: 'address', name: 'user', type: 'address' },
       { indexed: false, internalType: 'uint256', name: 'amount', type: 'uint256' },
+      { indexed: false, internalType: 'uint256', name: 'unlockTime', type: 'uint256' },
       { indexed: false, internalType: 'uint256', name: 'vaultId', type: 'uint256' },
     ],
     name: 'Deposit',
@@ -35,6 +36,13 @@ export const timelockAbi = [
   },
   {
     inputs: [],
+    name: 'MAX_UNLOCK_DURATION',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [{ internalType: 'uint256', name: '_unlockTime', type: 'uint256' }],
     name: 'deposit',
     outputs: [],
     stateMutability: 'payable',
@@ -47,7 +55,7 @@ export const timelockAbi = [
       {
         components: [
           { internalType: 'uint256', name: 'amount', type: 'uint256' },
-          { internalType: 'uint256', name: 'timestamp', type: 'uint256' },
+          { internalType: 'uint256', name: 'unlockTime', type: 'uint256' },
         ],
         internalType: 'struct TimelockVault.Vault[]',
         name: '',
@@ -72,7 +80,7 @@ export const timelockAbi = [
     name: 'getVault',
     outputs: [
       { internalType: 'uint256', name: 'amount', type: 'uint256' },
-      { internalType: 'uint256', name: 'timestamp', type: 'uint256' },
+      { internalType: 'uint256', name: 'unlockTime', type: 'uint256' },
     ],
     stateMutability: 'view',
     type: 'function',
@@ -92,7 +100,7 @@ export const timelockAbi = [
     name: 'vaults',
     outputs: [
       { internalType: 'uint256', name: 'amount', type: 'uint256' },
-      { internalType: 'uint256', name: 'timestamp', type: 'uint256' },
+      { internalType: 'uint256', name: 'unlockTime', type: 'uint256' },
     ],
     stateMutability: 'view',
     type: 'function',
